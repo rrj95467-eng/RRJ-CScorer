@@ -12,6 +12,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,23 +26,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Extract project ZIP
-        run: unzip -q CricketScorekeeperAndroid_GitHub_Project.zip
+        run: |
+          mkdir extracted
+          unzip -q CricketScorekeeperAndroid_GitHub_Project.zip -d extracted
 
       - name: Build APK
-        working-directory: CricketScorekeeperAndroid
+        working-directory: extracted/CricketScorekeeperAndroid
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RRJ-CScorer-APK
-          path: CricketScorekeeperAndroid/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/CricketScorekeeperAndroid/app/build/outputs/apk/debug/app-debug.apk
+          
